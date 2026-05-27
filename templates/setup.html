@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yoga Tracker · Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #0d0d1a;
+      --card:   rgba(255,255,255,0.05);
+      --border: rgba(147,51,234,0.25);
+      --purple: #a855f7;
+      --pink:   #ec4899;
+      --cyan:   #06b6d4;
+      --muted:  #94a3b8;
+      --text:   #e2e8f0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ── Starfield ── */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ── Aurora blobs ── */
+    .aurora {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .aurora::before {
+      content: ''; position: absolute;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    .aurora::after {
+      content: ''; position: absolute;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(6,182,212,0.14) 0%, transparent 70%);
+      bottom: -150px; right: -150px;
+      animation: drift2 15s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate(80px, 60px); } }
+    @keyframes drift2 { to { transform: translate(-60px, -80px); } }
+
+    /* ── Card ── */
+    .setup-card {
+      position: relative; z-index: 10;
+      width: min(460px, 94vw);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 44px 40px 40px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+      animation: slideUp .55s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+    /* ── Header ── */
+    .lotus {
+      font-size: 3.2rem;
+      display: block; text-align: center;
+      margin-bottom: 6px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.95rem; font-weight: 600;
+      text-align: center;
+      background: linear-gradient(135deg, #e879f9, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      text-align: center; color: var(--muted); font-size: 0.85rem;
+      margin-bottom: 32px; line-height: 1.5;
+    }
+
+    /* ── Error ── */
+    .error-msg {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #f87171; font-size: 0.82rem;
+      margin-bottom: 18px; text-align: center;
+    }
+
+    /* ── Fields ── */
+    label {
+      display: block;
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); letter-spacing: .04em;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text); font-family: 'Poppins', sans-serif; font-size: 0.92rem;
+      outline: none; transition: border .2s, box-shadow .2s;
+      margin-bottom: 20px;
+    }
+    input:focus, select:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.18);
+    }
+    select option { background: #1e1b4b; color: #e2e8f0; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-row input, .field-row select { margin-bottom: 0; }
+    .field-row > div { margin-bottom: 20px; }
+
+    /* ── Avatar picker ── */
+    .av-label { margin-bottom: 10px; }
+    .avatar-picker {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 28px;
+    }
+    .av-opt {
+      width: 42px; height: 42px; font-size: 1.3rem;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 2px solid transparent;
+      cursor: pointer; transition: border .2s, transform .15s, background .2s;
+    }
+    .av-opt:hover { background: rgba(255,255,255,0.12); transform: scale(1.1); }
+    .av-opt.selected {
+      border-color: var(--purple);
+      background: rgba(168,85,247,0.2);
+      box-shadow: 0 0 10px rgba(168,85,247,0.4);
+    }
+
+    /* ── Submit ── */
+    .btn-start {
+      width: 100%;
+      padding: 14px;
+      border: none; border-radius: 14px; cursor: pointer;
+      font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 700;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(168,85,247,0.4);
+      transition: box-shadow .2s, filter .2s, transform .1s;
+      letter-spacing: .02em;
+    }
+    .btn-start:hover {
+      box-shadow: 0 10px 36px rgba(168,85,247,0.55);
+      filter: brightness(1.08);
+    }
+    .btn-start:active { transform: scale(0.98); }
+
+    .footer-note {
+      text-align: center; color: var(--muted); font-size: 0.75rem;
+      margin-top: 18px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="aurora"></div>
+
+<div class="setup-card">
+  <span class="lotus">🧘</span>
+  <h1>Welcome to Yoga Tracker</h1>
+  <p class="subtitle">Set up your profile once and start tracking your journey toward <strong>20 sessions</strong> this month.</p>
+
+  {% if error %}
+    <div class="error-msg">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="/setup">
+    <input type="hidden" name="avatar" id="avatarInput" value="🧘"/>
+
+    <label>Your Name <span style="color:#f87171">*</span></label>
+    <input type="text" name="name" placeholder="e.g. Priya Sharma" maxlength="60" autofocus required/>
+
+    <div class="field-row">
+      <div>
+        <label>Yoga Style</label>
+        <select name="yoga_style">
+          {% for s in ['Vinyasa','Hatha','Ashtanga','Yin','Kundalini','Power Yoga','Restorative','Bikram','Iyengar','Other'] %}
+            <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Monthly Goal</label>
+        <input type="number" name="monthly_goal" value="20" min="1" max="31"/>
+      </div>
+    </div>
+
+    <label class="av-label">Choose Your Avatar</label>
+    <div class="avatar-picker">
+      {% for em in ['🧘','🌸','🌿','🔥','🌙','⭐','🦋','🌊','🏔️','🌺'] %}
+        <div class="av-opt {{ 'selected' if em == '🧘' else '' }}"
+             onclick="pickAvatar(this,'{{ em }}')">{{ em }}</div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn-start">🚀 Start My Yoga Journey</button>
+  </form>
+
+  <p class="footer-note">You can update your profile anytime from the main app.</p>
+</div>
+
+<script>
+function pickAvatar(el, emoji) {
+  document.querySelectorAll('.av-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('avatarInput').value = emoji;
+}
+
+/* Starfield */
+(function(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  let W, H, stars = [];
+  function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  function init(){
+    stars = Array.from({length:130}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.2+0.3,
+      o: Math.random()*0.6+0.15,
+      s: Math.random()*0.3+0.05,
+      dir: Math.random()>0.5?1:-1
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.o += s.s*0.02*s.dir;
+      if(s.o>=0.75||s.o<=0.1) s.dir*=-1;
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(220,200,255,${s.o})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', ()=>{ resize(); init(); });
+  resize(); init(); draw();
+})();
+</script>
+</body>
+</html>

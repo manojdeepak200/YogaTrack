@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yoga Tracker · Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0d1a; --card: rgba(255,255,255,0.05);
+      --border: rgba(147,51,234,0.25); --purple: #a855f7;
+      --muted: #94a3b8; --text: #e2e8f0;
+    }
+    body {
+      min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .aurora::before {
+      content: ''; position: absolute;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, transparent 70%);
+      top: -200px; left: -200px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    .aurora::after {
+      content: ''; position: absolute;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(6,182,212,0.14) 0%, transparent 70%);
+      bottom: -150px; right: -150px;
+      animation: drift2 15s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate(80px, 60px); } }
+    @keyframes drift2 { to { transform: translate(-60px, -80px); } }
+
+    .card {
+      position: relative; z-index: 10;
+      width: min(420px, 94vw);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 48px 40px 44px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+      animation: slideUp .55s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+
+    .lotus {
+      font-size: 3.6rem; display: block; text-align: center; margin-bottom: 8px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+    h1 {
+      font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 600;
+      text-align: center;
+      background: linear-gradient(135deg, #e879f9, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center; color: var(--muted); font-size: 0.84rem;
+      margin-bottom: 36px; line-height: 1.6;
+    }
+
+    .error-msg {
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 10px; padding: 10px 14px;
+      color: #f87171; font-size: 0.82rem;
+      margin-bottom: 20px; text-align: center;
+    }
+
+    label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); letter-spacing: .04em;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    input[type="text"] {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--text); font-family: 'Poppins', sans-serif; font-size: 1rem;
+      outline: none; transition: border .2s, box-shadow .2s;
+      margin-bottom: 28px;
+    }
+    input[type="text"]:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.2);
+    }
+
+    .btn {
+      width: 100%; padding: 14px;
+      border: none; border-radius: 14px; cursor: pointer;
+      font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 700;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(168,85,247,0.4);
+      transition: box-shadow .2s, filter .2s, transform .1s;
+      letter-spacing: .02em;
+    }
+    .btn:hover { box-shadow: 0 10px 36px rgba(168,85,247,0.55); filter: brightness(1.08); }
+    .btn:active { transform: scale(0.98); }
+
+    .divider { text-align: center; color: var(--muted); font-size: 0.75rem; margin-top: 24px; }
+    .setup-link {
+      display: block; text-align: center; margin-top: 10px;
+      color: #c084fc; font-size: 0.82rem; text-decoration: none;
+      transition: color .15s;
+    }
+    .setup-link:hover { color: #e879f9; }
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="aurora"></div>
+
+<div class="card">
+  <span class="lotus">🧘</span>
+  <h1>Yoga Tracker</h1>
+  <p class="subtitle">Enter your name to access your<br/>personal yoga journey</p>
+
+  {% if error %}
+    <div class="error-msg">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="/login">
+    <label>Your Name</label>
+    <input type="text" name="name" placeholder="e.g. Priya Sharma" autofocus autocomplete="off" required/>
+    <button type="submit" class="btn">🚀 Enter My Journey</button>
+  </form>
+
+  <div class="divider">New here?</div>
+  <a href="/setup" class="setup-link">✨ Create your profile first</a>
+</div>
+
+<script>
+(function(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  let W, H, stars = [];
+  function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  function init(){
+    stars = Array.from({length:130}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.2+0.3, o: Math.random()*0.6+0.15,
+      s: Math.random()*0.3+0.05, dir: Math.random()>0.5?1:-1
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.o += s.s*0.02*s.dir;
+      if(s.o>=0.75||s.o<=0.1) s.dir*=-1;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(220,200,255,${s.o})`; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', ()=>{ resize(); init(); });
+  resize(); init(); draw();
+})();
+</script>
+</body>
+</html>
